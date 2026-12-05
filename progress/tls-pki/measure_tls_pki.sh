@@ -24,9 +24,10 @@ gen_cert mldsa44    -newkey mldsa44
 gen_cert mldsa65    -newkey mldsa65
 gen_cert mldsa87    -newkey mldsa87
 
-# ---------- TLS 1.3: handshake bytes (group comparison) ----------
-# Note: a PQC-signed server certificate requires OpenSSL 3.2+, so the server certificate
-# is kept classical (ECDSA); only the key-exchange group is varied.
+# ---------- TLS 1.3: handshake bytes (key-exchange group comparison) ----------
+# The server certificate is kept classical (ECDSA) here so that only the
+# key-exchange group varies. The effect of a PQC-signed certificate is measured
+# separately in the next section.
 TS="$OUT/tls_handshake.csv"
 echo "group,read_bytes,written_bytes,total_bytes" > "$TS"
 openssl s_server -accept 4433 -cert ecdsa_p256.crt -key ecdsa_p256.key -tls1_3 \
@@ -41,6 +42,30 @@ for G in X25519 mlkem512 mlkem768 mlkem1024 X25519MLKEM768; do
 done
 kill "$SRV" 2>/dev/null || true; wait 2>/dev/null || true
 
+# ---------- TLS 1.3: PQC-SIGNED server certificate (needs OpenSSL >= 3.2) ----------
+# Fixed KEX group (X25519MLKEM768); only the server certificate's signature
+# algorithm varies, isolating the certificate's impact on the handshake size.
+PC="$OUT/tls_handshake_pqccert.csv"
+echo "server_cert_sig,kex_group,read_bytes,written_bytes,total_bytes" > "$PC"
+hs_cert() {
+  local cert=$1 grp="X25519MLKEM768"
+  [ -f "$cert.crt" ] || return
+  openssl s_server -accept 4433 -cert "$cert.crt" -key "$cert.key" -tls1_3 \
+    -groups "$grp" $PROV -quiet -naccept 1 >/dev/null 2>&1 &
+  local srv=$!; sleep 1.2
+  local o; o=$(echo Q | openssl s_client -connect localhost:4433 -groups "$grp" -tls1_3 $PROV 2>&1 || true)
+  kill "$srv" 2>/dev/null || true; wait 2>/dev/null || true
+  local line; line=$(echo "$o" | grep -i 'handshake has read' || true)
+  local r w
+  r=$(echo "$line" | sed -E 's/.*read ([0-9]+) bytes.*/\1/'); [[ "$r" =~ ^[0-9]+$ ]] || r=0
+  w=$(echo "$line" | sed -E 's/.*written ([0-9]+) bytes.*/\1/'); [[ "$w" =~ ^[0-9]+$ ]] || w=0
+  echo "$cert,$grp,$r,$w,$((r+w))" >> "$PC"
+}
+hs_cert ecdsa_p256
+hs_cert falcon512
+hs_cert mldsa65
+
 echo "=== PKI certificate sizes ==="; cat "$CS"
-echo "=== TLS handshake bytes ==="; cat "$TS"
-echo ">>> Results: results/tls-pki/ (cert_sizes.csv, tls_handshake.csv)"
+echo "=== TLS handshake bytes (by KEX group) ==="; cat "$TS"
+echo "=== TLS handshake bytes (by server cert signature) ==="; cat "$PC"
+echo ">>> Results: results/tls-pki/ (cert_sizes.csv, tls_handshake.csv, tls_handshake_pqccert.csv)"

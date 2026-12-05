@@ -5,8 +5,9 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 ## What it measures
 
 - **Core** — key and signature sizes, and `keygen` / `sign` / `verify` / `encaps` / `decaps` timings. (`bench_core.py`)
+- **Memory footprint** — derived key-material + output-buffer size per algorithm (public key + secret key + signature). (`plot_mem.py`)
 - **Resource-constrained** — the core benchmark re-run under Docker CPU/RAM limits, from 4 cores down to 0.5 core. (`run_constrained.sh`)
-- **TLS 1.3** — handshake byte overhead per key-exchange group: classical, PQC, and hybrid. (`tls-pki/`)
+- **TLS 1.3** — handshake byte overhead per key-exchange group, and per server-certificate signature (classical vs PQC-signed cert). (`tls-pki/`)
 - **PKI** — X.509 certificate size per signature algorithm. (`tls-pki/`)
 - **Load** — throughput scaling under concurrency (1 to 32 workers). (`run_load.sh`)
 
@@ -16,6 +17,7 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 cd progress
 pip install liboqs-python cryptography
 python bench_core.py --iters 100 && python plot_results.py   # core benchmark + charts
+python plot_mem.py                                            # derived memory-footprint chart
 bash run_constrained.sh                                       # Docker CPU/RAM limits
 bash run_load.sh                                              # concurrency scaling
 cd tls-pki && bash run_tls_pki.sh && cd ..                    # TLS handshake bytes + cert sizes
@@ -28,8 +30,10 @@ Requires Linux or WSL2, Docker, and Python 3.10+.
 
 - **Key exchange** — ML-KEM is thousands of times faster than RSA at key generation (`~0.01 ms` vs `~104 ms`).
 - **Signatures** — no single winner: `ML-DSA` is balanced, `Falcon` has the smallest signature but slow key generation, `SLH-DSA` is the most conservative but slowest and largest.
+- **Memory footprint** — signature footprint spans `162 B` (ECDSA) to `~50 KB` (SLH-DSA-256F); `Falcon` is the lightest PQC option (`~2.9 KB`), `ML-DSA` mid-range.
 - **Resource-constrained** — lightweight algorithms (ML-KEM, ML-DSA) stay fast even at 0.5 CPU; SLH-DSA signing and Falcon key generation degrade sharply below one full core.
 - **TLS 1.3** — PQC key exchange inflates the handshake by `~2.5-4x` versus classical X25519.
+- **PQC certificates (TLS)** — a PQC-signed server certificate inflates the handshake further: ML-DSA-65 `~3.4x` and Falcon-512 `~1.6x` vs a classical ECDSA cert (same KEX group).
 - **PKI** — PQC certificates are `5-20x` larger than classical (ML-DSA-87 `7.5 KB` vs ECDSA `0.4 KB`).
 - **Load** — scales to `~5x` throughput at 32 workers, with diminishing returns past ~8.
 

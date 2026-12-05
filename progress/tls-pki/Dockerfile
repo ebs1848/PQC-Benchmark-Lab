@@ -1,6 +1,7 @@
-# oqs-provider environment: liboqs + oqs-provider, on top of OpenSSL 3.x.
+# oqs-provider environment: liboqs + oqs-provider, on top of OpenSSL 3.4 (ubuntu:25.04).
+# The newer OpenSSL (>=3.2) is required so TLS accepts PQC-signed server certificates.
 # Reproduces the TLS/PKI measurements (certificate size + TLS 1.3 handshake bytes).
-FROM ubuntu:24.04
+FROM ubuntu:25.04
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake ninja-build git libssl-dev openssl pkg-config ca-certificates \
