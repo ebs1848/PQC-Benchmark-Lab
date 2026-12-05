@@ -1,0 +1,6 @@
+group,read_bytes,written_bytes,total_bytes
+X25519,759,480,1239
+mlkem512,1511,1240,2751
+mlkem768,1830,1624,3454
+mlkem1024,2311,2008,4319
+X25519MLKEM768,1863,1656,3519

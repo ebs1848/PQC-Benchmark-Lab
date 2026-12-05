@@ -1,0 +1,8 @@
+algorithm,cert_der_bytes
+ecdsa_p256,387
+rsa2048,777
+falcon512,1786
+falcon1024,3301
+mldsa44,3977
+mldsa65,5506
+mldsa87,7464

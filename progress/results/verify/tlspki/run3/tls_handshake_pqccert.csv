@@ -1,0 +1,4 @@
+server_cert_sig,kex_group,read_bytes,written_bytes,total_bytes
+ecdsa_p256,X25519MLKEM768,1848,1656,3504
+falcon512,X25519MLKEM768,3834,1656,5490
+mldsa65,X25519MLKEM768,10203,1656,11859
