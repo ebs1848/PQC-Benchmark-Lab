@@ -1,0 +1,5 @@
+category,algorithm,public_key,secret_key,ciphertext,signature,nist_level
+KEM,ML-KEM-768,1184,2400,1088,,3
+SIG,ML-DSA-65,1952,4032,,3309,3
+SIG,Falcon-512,897,1281,,752,1
+SIG,SLH_DSA_PURE_SHA2_128F,32,64,,17088,1

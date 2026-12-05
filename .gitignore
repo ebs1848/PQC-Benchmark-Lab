@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Keys/certificates generated at runtime (if any)
+*.key
+*.crt
+*.csr
+*.srl
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+Date: Thu Oct 29 11:51:12 UTC 2026
+CPU: 13th Gen Intel(R) Core(TM) i9-13950HX
+Cores: 32
+MemTotal:       16221380 kB
+Kernel: 6.18.54.1-microsoft-standard-WSL2
+Python 3.14.4
+liboqs-python faulthandler is disabled
+liboqs: 0.16.0
