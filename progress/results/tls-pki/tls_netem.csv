@@ -1,0 +1,5 @@
+profile,classical_ms,pqc_ms,delta_ms
+baseline_localhost,14.20,15.12,0.92
+broadband_100mbit_20msRTT,92.16,97.54,5.38
+mobile_10mbit_60msRTT,227.94,234.19,6.25
+poor_1mbit_100msRTT,374.88,505.38,130.50
