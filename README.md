@@ -6,7 +6,7 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 
 - **Core** — key and signature sizes, and `keygen` / `sign` / `verify` / `encaps` / `decaps` timings. (`bench_core.py`)
 - **Memory footprint** — derived key-material + output-buffer size per algorithm (public key + secret key + signature). (`plot_mem.py`)
-- **Resource-constrained** — the core benchmark re-run under Docker CPU/RAM limits, from 4 cores down to 0.5 core. (`run_constrained.sh`)
+- **Resource-constrained** — the core benchmark re-run under Docker CPU/RAM limits, from 4 cores down to 0.5 core, plus a classical-vs-PQC keygen comparison. (`run_constrained.sh`, `run_constrained_classical.sh`)
 - **TLS 1.3** — handshake byte overhead per key-exchange group, and per server-certificate signature (classical vs PQC-signed cert). (`tls-pki/`)
 - **PKI** — X.509 certificate size per signature algorithm. (`tls-pki/`)
 - **Load** — throughput scaling under concurrency (1 to 32 workers). (`run_load.sh`)
@@ -31,7 +31,7 @@ Requires Linux or WSL2, Docker, and Python 3.10+.
 - **Key exchange** — ML-KEM is thousands of times faster than RSA at key generation (`~0.01 ms` vs `~104 ms`).
 - **Signatures** — no single winner: `ML-DSA` is balanced, `Falcon` has the smallest signature but slow key generation, `SLH-DSA` is the most conservative but slowest and largest.
 - **Memory footprint** — signature footprint spans `162 B` (ECDSA) to `~50 KB` (SLH-DSA-256F); `Falcon` is the lightest PQC option (`~2.9 KB`), `ML-DSA` mid-range.
-- **Resource-constrained** — lightweight algorithms (ML-KEM, ML-DSA) stay fast even at 0.5 CPU; SLH-DSA signing and Falcon key generation degrade sharply below one full core.
+- **Resource-constrained** — lightweight algorithms (ML-KEM, ML-DSA, ECDSA) stay fast even at 0.5 CPU; SLH-DSA signing and Falcon keygen degrade below one core, and RSA keygen (already slow) balloons to `~290 ms` for RSA-3072.
 - **TLS 1.3** — PQC key exchange inflates the handshake by `~2.5-4x` versus classical X25519.
 - **PQC certificates (TLS)** — a PQC-signed server certificate inflates the handshake further: ML-DSA-65 `~3.4x` and Falcon-512 `~1.6x` vs a classical ECDSA cert (same KEX group).
 - **PKI** — PQC certificates are `5-20x` larger than classical (ML-DSA-87 `7.5 KB` vs ECDSA `0.4 KB`).
