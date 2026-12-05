@@ -35,6 +35,8 @@ Requires Linux or WSL2, Docker, and Python 3.10+.
 - **TLS 1.3** — PQC key exchange inflates the handshake by `~2.5-4x` versus classical X25519.
 - **PQC certificates (TLS)** — a PQC-signed server certificate inflates the handshake further: ML-DSA-65 `~3.4x` and Falcon-512 `~1.6x` vs a classical ECDSA cert (same KEX group). With a full chain, a fully-PQC handshake (`17.4 KB`) is `~4.5x` a fully-classical one.
 - **Network latency** — that byte overhead becomes real latency only on constrained links: negligible (`~5 ms`) on broadband/mobile, but `+130 ms` (`~1.35x`) on a 1 Mbit link.
+- **Session resumption** — a resumed handshake sends no certificate, so PQC's cert cost (`~8.6 KB`) disappears: resumed PQC handshake `3.3 KB` vs full `11.9 KB`.
+- **Packet-loss fragility** — spanning more packets, PQC's tail latency degrades more under loss: at 5% loss, p90 is `1166 ms` vs classical `529 ms` (`~2.2x`), while the median stays flat.
 - **PKI** — PQC certificates are `5-20x` larger than classical (ML-DSA-87 `7.5 KB` vs ECDSA `0.4 KB`).
 - **Load** — scales to `~5x` throughput at 32 workers, with diminishing returns past ~8; pinning to physical cores confirms the plateau is architectural (hybrid P/E cores), not hyperthreading.
 
