@@ -1,0 +1,5 @@
+server_cert,read_bytes,written_bytes,total_bytes
+ecdsa_selfsigned,1845,1656,3501
+ecdsa_chain,2220,1656,3876
+mldsa65_selfsigned,10209,1656,11865
+mldsa65_chain,15706,1656,17362

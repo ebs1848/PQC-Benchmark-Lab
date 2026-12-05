@@ -126,7 +126,9 @@ def bench_rsa(bits, iters, message):
                                serialization.PublicFormat.SubjectPublicKeyInfo)
     sizes = {
         "public_key": len(pub_der),
-        "secret_key": "",
+        "secret_key": len(key.private_bytes(serialization.Encoding.DER,
+                                            serialization.PrivateFormat.PKCS8,
+                                            serialization.NoEncryption())),
         "ciphertext": len(ct),
         "signature": len(signature),
         "nist_level": "",
@@ -147,7 +149,9 @@ def bench_ecdsa(curve_cls, iters, message):
                                serialization.PublicFormat.SubjectPublicKeyInfo)
     sizes = {
         "public_key": len(pub_der),
-        "secret_key": "",
+        "secret_key": len(key.private_bytes(serialization.Encoding.DER,
+                                            serialization.PrivateFormat.PKCS8,
+                                            serialization.NoEncryption())),
         "ciphertext": "",
         "signature": len(signature),  # DER-encoded, variable length
         "nist_level": "",

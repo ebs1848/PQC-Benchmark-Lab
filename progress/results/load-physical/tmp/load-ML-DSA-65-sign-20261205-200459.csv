@@ -1,0 +1,2 @@
+alg,op,workers,ops_per_sec,speedup_vs_1
+ML-DSA-65,sign,4,32726.5,1.0

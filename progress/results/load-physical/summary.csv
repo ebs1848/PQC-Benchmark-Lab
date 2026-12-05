@@ -1,0 +1,6 @@
+alg,op,workers,ops_per_sec
+ML-DSA-65,sign,1,11169.1
+ML-DSA-65,sign,2,21157.5
+ML-DSA-65,sign,4,32726.5
+ML-DSA-65,sign,8,45261.5
+ML-DSA-65,sign,16,51321.1
