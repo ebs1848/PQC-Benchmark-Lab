@@ -34,16 +34,16 @@ def make(lang):
     tr = lang=="tr"
     title = ("Mobil ARM vs Masaüstü x86 — Son-İşlem Mimari Farkı" if tr
              else "Mobile ARM vs Desktop x86 — Per-Primitive Architecture Gap")
-    sub = ("MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, İmza: sign · medyan"
+    sub = ("MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, İmza: sign · 3 koşum medyanı"
            if tr else
-           "MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, SIG: sign · median")
+           "MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, SIG: sign · median of 3 runs")
     yl1 = "Yavaşlama katsayısı (ARM ÷ x86)" if tr else "Slowdown factor (ARM ÷ x86)"
     yl2 = "ARM medyan süre (ms, log)" if tr else "ARM median time (ms, log)"
     t1  = "Yavaşlama: aileye göre çok farklı" if tr else "Slowdown: highly family-dependent"
     t2  = "Mutlak mobil maliyet (pratik mi?)" if tr else "Absolute mobile cost (practical?)"
-    ann_f = ("Falcon imza: kayan-nokta\ncezası (~45–50×)" if tr else "Falcon sign: floating-point\npenalty (~45–50×)")
-    ann_s = ("SLH-DSA: ~2× düz\n(saf hash, öngörülebilir)" if tr else "SLH-DSA: flat ~2×\n(pure hashing, predictable)")
-    ann_l = ("ML-KEM/ML-DSA: ~5–7×" if tr else "ML-KEM/ML-DSA: ~5–7×")
+    ann_f = ("Falcon imza: kayan-nokta\ncezası (~40–44×)" if tr else "Falcon sign: floating-point\npenalty (~40–44×)")
+    ann_s = ("SLH-DSA: ~1,7× düz\n(saf hash, öngörülebilir)" if tr else "SLH-DSA: flat ~1.7x\n(pure hashing, predictable)")
+    ann_l = ("ML-KEM/ML-DSA: ~4–6×" if tr else "ML-KEM/ML-DSA: ~4–6×")
     leg = ["ML-KEM (kafes KEM)","ML-DSA (kafes imza)","Falcon (NTRU/float)","SLH-DSA (hash)"] if tr else \
           ["ML-KEM (lattice KEM)","ML-DSA (lattice sig)","Falcon (NTRU/float)","SLH-DSA (hash)"]
     fig,(ax1,ax2)=plt.subplots(1,2,figsize=(14,6))
