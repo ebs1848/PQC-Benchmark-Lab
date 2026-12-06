@@ -9,7 +9,7 @@ ALGS_SIG="ML-DSA-44 ML-DSA-65 ML-DSA-87 Falcon-512 Falcon-1024 \
 SLH_DSA_PURE_SHA2_128F SLH_DSA_PURE_SHA2_128S SLH_DSA_PURE_SHA2_192F SLH_DSA_PURE_SHA2_256F"
 MIN="KEM_ml_kem_512;KEM_ml_kem_768;KEM_ml_kem_1024;SIG_ml_dsa_44;SIG_ml_dsa_65;SIG_ml_dsa_87;SIG_falcon_512;SIG_falcon_1024;SIG_slh_dsa_pure_sha2_128f;SIG_slh_dsa_pure_sha2_128s;SIG_slh_dsa_pure_sha2_192f;SIG_slh_dsa_pure_sha2_256f"
 rm -rf liboqs ct
-git clone --depth 1 https://github.com/open-quantum-safe/liboqs
+git clone https://github.com/open-quantum-safe/liboqs && git -C liboqs checkout c6afe36   # pinned commit for reproducibility
 cmake -S liboqs -B ct -GNinja -DOQS_ENABLE_TEST_CONSTANT_TIME=ON -DOQS_USE_OPENSSL=OFF -DOQS_MINIMAL_BUILD="$MIN"
 ninja -C ct test_kem test_sig
 echo "=== POSITIVE CONTROL (must report a leak) ==="

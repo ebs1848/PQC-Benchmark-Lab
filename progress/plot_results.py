@@ -94,7 +94,7 @@ def chart_pk_sizes(sizes, out):
 def build_time_map(timings):
     m = {}
     for r in timings:
-        m.setdefault(r["algorithm"], {})[r["operation"]] = float(r["mean_ms"])
+        m.setdefault(r["algorithm"], {})[r["operation"]] = float(r["median_ms"])
     return m
 
 

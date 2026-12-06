@@ -11,7 +11,7 @@ def load(p,col):
         d[(r['algorithm'],r['operation'])]=float(r[col])
     return d
 arm=load('results/arm_results.csv','median_ms')
-x86=load('timings-20261029-115223.csv','median_ms')
+x86=load('results/x86_0.18_results.csv','median_ms')
 # (display, raw, op, family)
 rows=[("ML-KEM-512","ML-KEM-512","encaps","MLKEM"),
       ("ML-KEM-768","ML-KEM-768","encaps","MLKEM"),
@@ -34,15 +34,15 @@ def make(lang):
     tr = lang=="tr"
     title = ("Mobil ARM vs Masaüstü x86 — Son-İşlem Mimari Farkı" if tr
              else "Mobile ARM vs Desktop x86 — Per-Primitive Architecture Gap")
-    sub = ("MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, İmza: sign · 3 koşum medyanı"
+    sub = ("MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, İmza: sign · liboqs 0.18 · 3 koşum medyanı"
            if tr else
-           "MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, SIG: sign · median of 3 runs")
+           "MediaTek MT6899 (Xiaomi 17, arm64) / Intel i9-13950HX (x86) · KEM: encaps, SIG: sign · liboqs 0.18 · median of 3 runs")
     yl1 = "Yavaşlama katsayısı (ARM ÷ x86)" if tr else "Slowdown factor (ARM ÷ x86)"
     yl2 = "ARM medyan süre (ms, log)" if tr else "ARM median time (ms, log)"
     t1  = "Yavaşlama: aileye göre çok farklı" if tr else "Slowdown: highly family-dependent"
     t2  = "Mutlak mobil maliyet (pratik mi?)" if tr else "Absolute mobile cost (practical?)"
-    ann_f = ("Falcon imza: kayan-nokta\ncezası (~40–44×)" if tr else "Falcon sign: floating-point\npenalty (~40–44×)")
-    ann_s = ("SLH-DSA: ~1,7× düz\n(saf hash, öngörülebilir)" if tr else "SLH-DSA: flat ~1.7x\n(pure hashing, predictable)")
+    ann_f = ("Falcon imza: kayan-nokta\ncezası (~35–38×)" if tr else "Falcon sign: floating-point\npenalty (~35–38×)")
+    ann_s = ("SLH-DSA: ~1,6× düz\n(saf hash, öngörülebilir)" if tr else "SLH-DSA: flat ~1.6x\n(pure hashing, predictable)")
     ann_l = ("ML-KEM/ML-DSA: ~4–6×" if tr else "ML-KEM/ML-DSA: ~4–6×")
     leg = ["ML-KEM (kafes KEM)","ML-DSA (kafes imza)","Falcon (NTRU/float)","SLH-DSA (hash)"] if tr else \
           ["ML-KEM (lattice KEM)","ML-DSA (lattice sig)","Falcon (NTRU/float)","SLH-DSA (hash)"]
