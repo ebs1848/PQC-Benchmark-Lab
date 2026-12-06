@@ -29,3 +29,23 @@ SIG
 
 Scope: detects control-flow / memory-addressing side channels on x86 reference
 code. Does not cover power/EM analysis or data-dependent instruction timing.
+
+=====================================================================
+dudect timing-leakage test (key-dependent signing time) — x86, liboqs 0.18
+Method: two fixed secret keys, same message; Welch t-test on sign timing
+(rdtscp), dudect-style upper-percentile cropping. |t|>4.5 => leak.
+
+POSITIVE CONTROL (key-dependent busy loop): |t|=244  -> LEAK (test is sensitive)
+
+  Falcon-512    N=1,000,000   max|t|=2.53   no leak
+  Falcon-1024   N=300,000     max|t|=1.46   no leak
+  ML-DSA-65     N=1,000,000   max|t|=2.68   no leak
+  SLH-DSA-128F  N=3,000       max|t|=1.25   no leak
+
+No key-dependent timing difference exceeded the threshold up to N=1e6. Together
+with ctgrind (branch/memory), two independent methods find no side-channel leak
+in the liboqs reference code. Caveat: Falcon's rejection sampling makes per-signature
+time intrinsically variable, lowering the test's power -> "no leak" means no
+key-dependent MEAN-timing gap above that variance, not a formal constant-time proof.
+
+Build: cc -O2 -I<oqs>/include dudect_sig.c -o dudect_sig -L<oqs>/lib -loqs -lm
