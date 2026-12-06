@@ -31,6 +31,7 @@ Requires Linux or WSL2, Docker, and Python 3.10+.
 - **Key exchange** — ML-KEM is thousands of times faster than RSA at key generation (`~0.01 ms` vs `~104 ms`).
 - **Signatures** — no single winner: `ML-DSA` is balanced, `Falcon` has the smallest signature but slow key generation, `SLH-DSA` is the most conservative but slowest and largest.
 - **Memory footprint** — signature footprint spans `162 B` (ECDSA) to `~50 KB` (SLH-DSA-256F); `Falcon` is the lightest PQC option (`~2.9 KB`), `ML-DSA` mid-range.
+- **Working memory (measured, massif)** — nearly inverse to signature size: `SLH-DSA` uses `~6 KB` stack despite huge signatures, while `ML-DSA-87`/`Falcon-1024` use `88-114 KB` (NTT/FFT). Storage-heavy vs compute-heavy are opposite axes.
 - **Resource-constrained** — lightweight algorithms (ML-KEM, ML-DSA, ECDSA) stay fast even at 0.5 CPU; SLH-DSA signing and Falcon keygen degrade below one core, and RSA keygen (already slow) balloons to `~290 ms` for RSA-3072.
 - **TLS 1.3** — PQC key exchange inflates the handshake by `~2.5-4x` versus classical X25519.
 - **PQC certificates (TLS)** — a PQC-signed server certificate inflates the handshake further: ML-DSA-65 `~3.4x` and Falcon-512 `~1.6x` vs a classical ECDSA cert (same KEX group). With a full chain, a fully-PQC handshake (`17.4 KB`) is `~4.5x` a fully-classical one.
