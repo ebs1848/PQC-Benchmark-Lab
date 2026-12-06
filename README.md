@@ -11,6 +11,7 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 - **PKI** — X.509 certificate size per signature algorithm. (`tls-pki/`)
 - **Load** — throughput scaling under concurrency (1 to 32 workers). (`run_load.sh`)
 - **Cross-architecture** — the core timing re-run on a real mobile ARM SoC (Xiaomi 17 / MediaTek MT6899, arm64) via Termux, versus x86. No root, wall-clock only. (`progress/arm/`)
+- **Constant-time (side-channel)** — every algorithm run under Valgrind with secret key material marked undefined (ctgrind); any secret-dependent branch/memory access is flagged. Includes a positive control proving the test catches real leaks. (`progress/constant_time/`)
 
 ## Run
 
@@ -32,6 +33,7 @@ Requires Linux or WSL2, Docker, and Python 3.10+.
 - **Key exchange** — ML-KEM is thousands of times faster than RSA at key generation (`~0.01 ms` vs `~104 ms`).
 - **CPU cycles (rdtsc)** — two expensive corners: Falcon key generation (`7.8-26M` cycles) and SLH-DSA signing (`36-784M` cycles, the `128S` variant ~`784M`); ML-KEM/ML-DSA stay in the tens-to-hundreds of thousands.
 - **Mobile ARM vs x86** (median of 3 runs; run-to-run spread <1% on heavy ops, no thermal throttling) — the slowdown is sharply family-dependent: hash-based SLH-DSA is a flat `~1.7x` across all operations (pure hashing), lattice ML-KEM/ML-DSA `~4-6x` (still sub-millisecond on mobile), while **Falcon signing is `~40-44x` slower** — its floating-point Gaussian sampling bottlenecks the mobile FPU (Falcon *verify*, no float, is only `~2.3x`). SLH-DSA-128S signing reaches `~530 ms` on mobile. (`figures/arm_vs_x86.png`)
+- **Constant-time** — all four NIST families (ML-KEM, ML-DSA, Falcon, SLH-DSA) pass the ctgrind test on x86: no secret-dependent branch or memory access in the liboqs reference code (ML-KEM's only flags are the test harness's own shared-secret compare). A positive control confirms the method is sensitive. Caveat: ctgrind cannot prove constant-time of Falcon's floating-point *instructions* — the same FP dependence behind its mobile slowdown.
 - **Signatures** — no single winner: `ML-DSA` is balanced, `Falcon` has the smallest signature but slow key generation, `SLH-DSA` is the most conservative but slowest and largest.
 - **Memory footprint** — signature footprint spans `162 B` (ECDSA) to `~50 KB` (SLH-DSA-256F); `Falcon` is the lightest PQC option (`~2.9 KB`), `ML-DSA` mid-range.
 - **Working memory (measured, massif)** — nearly inverse to signature size: `SLH-DSA` uses `~6 KB` stack despite huge signatures, while `ML-DSA-87`/`Falcon-1024` use `85-113 KB` (NTT/FFT). Storage-heavy vs compute-heavy are opposite axes.

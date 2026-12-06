@@ -1,0 +1,31 @@
+Constant-time (ctgrind / Valgrind memcheck) results — liboqs reference impl, x86
+Build: OQS_ENABLE_TEST_CONSTANT_TIME=ON, OQS_OPT_TARGET=generic, Valgrind 3.22
+Method: secret key material CLASSIFIED (VALGRIND_MAKE_MEM_UNDEFINED); any
+secret-dependent branch or memory access is reported by Valgrind.
+
+POSITIVE CONTROL (deliberate secret-dependent branch):
+  Conditional jump or move depends on uninitialised value(s)
+  ERROR SUMMARY: 1 errors from 1 contexts   -> method is sensitive (catches leaks)
+
+KEM
+  ML-KEM-512   :: PASS (crypto clean; warnings only in test-harness shared-secret compare)
+  ML-KEM-768   :: PASS (crypto clean; warnings only in test-harness shared-secret compare)
+  ML-KEM-1024  :: PASS (crypto clean; warnings only in test-harness shared-secret compare)
+SIG
+  ML-DSA-44    :: PASS (0 warnings)
+  ML-DSA-65    :: PASS (0 warnings)
+  ML-DSA-87    :: PASS (0 warnings)
+  Falcon-512   :: PASS (0 warnings)*
+  Falcon-1024  :: PASS (0 warnings)*
+  SLH-DSA-128F :: PASS (0 warnings)
+  SLH-DSA-128S :: PASS (0 warnings)
+  SLH-DSA-192F :: PASS (0 warnings)
+  SLH-DSA-256F :: PASS (0 warnings)
+
+* Falcon: ctgrind confirms no secret-dependent BRANCH or MEMORY access. It cannot,
+  by construction, prove constant-time of the floating-point INSTRUCTIONS Falcon's
+  signer relies on (data-dependent FP timing is a hardware property). This is the
+  same floating-point dependence that makes Falcon ~40-44x slower on mobile ARM.
+
+Scope: detects control-flow / memory-addressing side channels on x86 reference
+code. Does not cover power/EM analysis or data-dependent instruction timing.
