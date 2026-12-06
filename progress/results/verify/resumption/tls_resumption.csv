@@ -1,0 +1,5 @@
+config,mode,read_bytes,written_bytes,total_bytes
+classical(X25519+ECDSA),full,757,480,1237
+classical(X25519+ECDSA),resumed,241,751,992
+pqc(MLKEM768+ML-DSA-65),full,10207,1656,11863
+pqc(MLKEM768+ML-DSA-65),resumed,1329,1927,3256

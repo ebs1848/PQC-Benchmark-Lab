@@ -63,4 +63,18 @@ def agg_bytes(subfile, keycol, valcol, title):
 agg_bytes("cert_sizes.csv", "algorithm", "cert_der_bytes", "PKI cert sizes (DER bytes)")
 agg_bytes("tls_handshake.csv", "group", "total_bytes", "TLS handshake bytes by KEX group")
 agg_bytes("tls_handshake_pqccert.csv", "server_cert_sig", "total_bytes", "TLS handshake bytes by server cert sig")
+# ---------- resumption (deterministic) ----------
+rf = os.path.join(vroot, "resumption", "tls_resumption.csv")
+if os.path.exists(rf):
+    print("\n== Session resumption (handshake total bytes) ==")
+    for r in csv.DictReader(open(rf)):
+        print(f"  {r['config']:<28} {r['mode']:<8} {r['total_bytes']:>7} B")
+
+# ---------- working memory (deterministic) ----------
+mf = os.path.join(vroot, "mem", "mem_work.csv")
+if os.path.exists(mf):
+    print("\n== Working memory (peak stack / heap, KB; deterministic) ==")
+    for r in csv.DictReader(open(mf)):
+        print(f"  {r['algorithm']:<26} stack={int(r['stack_peak_B'])/1024:6.1f} KB   heap={int(r['heap_peak_B'])/1024:6.1f} KB")
+
 print(f"\n>>> aggregated CSVs in {OUT}/")

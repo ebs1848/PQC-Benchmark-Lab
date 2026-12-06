@@ -1,0 +1,4 @@
+client_cert,read_bytes,written_bytes,total_bytes
+none (server-auth only),1837,1656,3493
+ECDSA client cert,2127,2122,4249
+ML-DSA-65 client cert,2127,10512,12639

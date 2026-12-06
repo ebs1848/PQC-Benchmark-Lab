@@ -10,6 +10,7 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 - **TLS 1.3** — handshake byte overhead per key-exchange group, per server-certificate signature, and full certificate chain; plus real handshake *time* under simulated network conditions (`tc netem`). (`tls-pki/`)
 - **PKI** — X.509 certificate size per signature algorithm. (`tls-pki/`)
 - **Load** — throughput scaling under concurrency (1 to 32 workers). (`run_load.sh`)
+- **Cross-architecture** — the core timing re-run on a real mobile ARM SoC (Xiaomi 17 / MediaTek MT6899, arm64) via Termux, versus x86. No root, wall-clock only. (`progress/arm/`)
 
 ## Run
 
@@ -26,16 +27,19 @@ python plot_lab.py                                            # lab scenario cha
 
 Requires Linux or WSL2, Docker, and Python 3.10+.
 
-## Key results (Intel Core i9-13950HX)
+## Key results (x86: Intel Core i9-13950HX · mobile ARM: MediaTek MT6899)
 
 - **Key exchange** — ML-KEM is thousands of times faster than RSA at key generation (`~0.01 ms` vs `~104 ms`).
+- **CPU cycles (rdtsc)** — two expensive corners: Falcon key generation (`7.8-26M` cycles) and SLH-DSA signing (`36-784M` cycles, the `128S` variant ~`784M`); ML-KEM/ML-DSA stay in the tens-to-hundreds of thousands.
+- **Mobile ARM vs x86** — the slowdown is sharply family-dependent: hash-based SLH-DSA is a flat `~2x` across all operations (pure hashing), lattice ML-KEM/ML-DSA `~4.5-7x` (still sub-millisecond on mobile), while **Falcon signing is `~45-50x` slower** — its floating-point Gaussian sampling bottlenecks the mobile FPU (Falcon *verify*, no float, is only `~2.7x`). SLH-DSA-128S signing reaches `~600 ms` on mobile. (`figures/arm_vs_x86.png`)
 - **Signatures** — no single winner: `ML-DSA` is balanced, `Falcon` has the smallest signature but slow key generation, `SLH-DSA` is the most conservative but slowest and largest.
 - **Memory footprint** — signature footprint spans `162 B` (ECDSA) to `~50 KB` (SLH-DSA-256F); `Falcon` is the lightest PQC option (`~2.9 KB`), `ML-DSA` mid-range.
-- **Working memory (measured, massif)** — nearly inverse to signature size: `SLH-DSA` uses `~6 KB` stack despite huge signatures, while `ML-DSA-87`/`Falcon-1024` use `88-114 KB` (NTT/FFT). Storage-heavy vs compute-heavy are opposite axes.
+- **Working memory (measured, massif)** — nearly inverse to signature size: `SLH-DSA` uses `~6 KB` stack despite huge signatures, while `ML-DSA-87`/`Falcon-1024` use `85-113 KB` (NTT/FFT). Storage-heavy vs compute-heavy are opposite axes.
 - **Resource-constrained** — lightweight algorithms (ML-KEM, ML-DSA, ECDSA) stay fast even at 0.5 CPU; SLH-DSA signing and Falcon keygen degrade below one core, and RSA keygen (already slow) balloons to `~290 ms` for RSA-3072.
 - **TLS 1.3** — PQC key exchange inflates the handshake by `~2.5-4x` versus classical X25519.
 - **PQC certificates (TLS)** — a PQC-signed server certificate inflates the handshake further: ML-DSA-65 `~3.4x` and Falcon-512 `~1.6x` vs a classical ECDSA cert (same KEX group). With a full chain, a fully-PQC handshake (`17.4 KB`) is `~4.5x` a fully-classical one.
 - **Network latency** — that byte overhead becomes real latency only on constrained links: negligible (`~5 ms`) on broadband/mobile, but `+130 ms` (`~1.35x`) on a 1 Mbit link.
+- **Mutual TLS (mTLS)** — a PQC client certificate makes the cost bidirectional: an ML-DSA-65 client cert pushes the written direction to `10.5 KB` (`~6.3x`), total handshake `~3.6x` vs server-auth.
 - **Session resumption** — a resumed handshake sends no certificate, so PQC's cert cost (`~8.6 KB`) disappears: resumed PQC handshake `3.3 KB` vs full `11.9 KB`.
 - **Packet-loss fragility** — spanning more packets, PQC's tail latency degrades more under loss: at 5% loss, p90 is `1166 ms` vs classical `529 ms` (`~2.2x`), while the median stays flat.
 - **PKI** — PQC certificates are `5-20x` larger than classical (ML-DSA-87 `7.5 KB` vs ECDSA `0.4 KB`).

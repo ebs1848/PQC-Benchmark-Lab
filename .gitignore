@@ -13,3 +13,6 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Turkish-labelled report figures stay out of the English repo
+*_tr.png

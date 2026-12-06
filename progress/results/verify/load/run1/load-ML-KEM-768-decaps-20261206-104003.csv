@@ -1,0 +1,7 @@
+alg,op,workers,ops_per_sec,speedup_vs_1
+ML-KEM-768,decaps,1,72264.9,1.0
+ML-KEM-768,decaps,2,118914.7,1.65
+ML-KEM-768,decaps,4,174737.3,2.42
+ML-KEM-768,decaps,8,200420.2,2.77
+ML-KEM-768,decaps,16,198125.3,2.74
+ML-KEM-768,decaps,32,185357.9,2.56
