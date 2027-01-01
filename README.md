@@ -10,7 +10,7 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 - **TLS 1.3** — handshake byte overhead per key-exchange group, per server-certificate signature, and full certificate chain; plus real handshake *time* under simulated network conditions (`tc netem`). (`tls-pki/`)
 - **PKI** — X.509 certificate size per signature algorithm. (`tls-pki/`)
 - **Load** — throughput scaling under concurrency (1 to 32 workers). (`run_load.sh`)
-- **Cross-architecture** — the core timing re-run on a real mobile ARM SoC (Xiaomi 17 / MediaTek MT6899, arm64) via Termux, versus x86. No root, wall-clock only. (`progress/arm/`)
+- **Cross-architecture** — the core timing re-run on a real mobile ARM SoC (MediaTek MT6899, arm64) via Termux, versus x86. No root, wall-clock only. (`progress/arm/`)
 - **Constant-time (side-channel)** — every algorithm run under Valgrind with secret key material marked undefined (ctgrind); any secret-dependent branch/memory access is flagged. Plus a **dudect** timing-leakage test (Welch t-test on key-dependent `sign` time). Both include a positive control proving the tests catch real leaks. (`progress/constant_time/`)
 
 ## Run
@@ -18,12 +18,12 @@ A hands-on lab that benchmarks the NIST post-quantum cryptography standards — 
 ```bash
 cd progress
 pip install liboqs-python cryptography
-python bench_core.py --iters 100 && python plot_results.py   # core benchmark + charts
-python plot_mem.py                                            # derived memory-footprint chart
-bash run_constrained.sh                                       # Docker CPU/RAM limits
-bash run_load.sh                                              # concurrency scaling
-cd tls-pki && bash run_tls_pki.sh && cd ..                    # TLS handshake bytes + cert sizes
-python plot_lab.py                                            # lab scenario charts
+python bench_core.py --iters 100 && python plot_results.py # core benchmark + charts
+python plot_mem.py # derived memory-footprint chart
+bash run_constrained.sh # Docker CPU/RAM limits
+bash run_load.sh # concurrency scaling
+cd tls-pki && bash run_tls_pki.sh && cd .. # TLS handshake bytes + cert sizes
+python plot_lab.py # lab scenario charts
 ```
 
 Requires Linux or WSL2, Docker, and Python 3.10+.
